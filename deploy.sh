@@ -126,7 +126,7 @@ esac
 
 # Create storage link
 print_info "Creating storage link..."
-php artisan storage:link
+php artisan storage:link --force
 print_success "Storage link created"
 
 # Optimize for production

@@ -2,6 +2,11 @@
 
 # One-command deployment script for Hostinger
 # Usage: bash quick-deploy.sh
+#
+# ⚠️  SECURITY WARNING:
+# This script contains production credentials and should be used ONLY on the production server.
+# After deployment, consider deleting this script or storing it securely outside the web root.
+# DO NOT commit this script with real credentials to a public repository.
 
 echo "======================================"
 echo "   SARH Quick Deployment"
@@ -37,9 +42,10 @@ if [ ! -d "/home/u850419603" ]; then
     print_error "This script should be run on the Hostinger server!"
     echo ""
     print_info "To deploy:"
-    echo "  1. Upload files to Hostinger"
-    echo "  2. SSH to server: ssh -p 65002 u850419603@145.223.119.139"
-    echo "  3. Run: bash quick-deploy.sh"
+    echo "  1. Upload files to your hosting server"
+    echo "  2. SSH to your server"
+    echo "  3. Navigate to your web directory"
+    echo "  4. Run: bash quick-deploy.sh"
     exit 1
 fi
 
@@ -87,27 +93,32 @@ print_success "Permissions set"
 
 print_step "Step 5: Database migration..."
 print_info "This will DROP all existing tables and recreate them!"
-print_info "Make sure you have a backup if needed!"
+print_error "⚠️  WARNING: This is a DESTRUCTIVE operation!"
 echo ""
+read -p "Are you sure you want to continue? Type 'yes' to confirm: " confirm
 
-php artisan migrate:fresh --force
-if [ $? -eq 0 ]; then
-    print_success "Database migrated successfully"
-    
-    # Check if seeders exist
-    if [ -f "database/seeders/DatabaseSeeder.php" ]; then
-        print_info "Running database seeders..."
-        php artisan db:seed --force
-        print_success "Seeders completed"
-    fi
+if [ "$confirm" != "yes" ]; then
+    print_info "Database migration cancelled. Skipping to next step..."
 else
-    print_error "Database migration failed"
-    echo ""
-    print_info "Please check:"
-    echo "  - Database credentials in .env"
-    echo "  - Database exists and is accessible"
-    echo "  - Run: php artisan tinker, then DB::connection()->getPdo();"
-    exit 1
+    php artisan migrate:fresh --force
+    if [ $? -eq 0 ]; then
+        print_success "Database migrated successfully"
+        
+        # Check if seeders exist
+        if [ -f "database/seeders/DatabaseSeeder.php" ]; then
+            print_info "Running database seeders..."
+            php artisan db:seed --force
+            print_success "Seeders completed"
+        fi
+    else
+        print_error "Database migration failed"
+        echo ""
+        print_info "Please check:"
+        echo "  - Database credentials in .env"
+        echo "  - Database exists and is accessible"
+        echo "  - Run: php artisan tinker, then DB::connection()->getPdo();"
+        exit 1
+    fi
 fi
 
 print_step "Step 6: Creating storage link..."

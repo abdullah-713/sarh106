@@ -2,6 +2,11 @@
 
 # Setup .env file for Hostinger deployment
 # This script creates a properly configured .env file
+#
+# ⚠️  SECURITY WARNING:
+# This script contains production credentials and should be used ONLY on the production server.
+# After deployment, DELETE this script to prevent credential exposure.
+# DO NOT commit this script with real credentials to a public repository.
 
 echo "======================================"
 echo "   SARH .env Configuration Setup"
@@ -55,7 +60,7 @@ APP_NAME=SARH
 APP_ENV=production
 APP_KEY=
 APP_DEBUG=false
-APP_TIMEZONE=Asia/Riyadh
+APP_TIMEZONE=UTC
 APP_URL=${APP_URL}
 
 APP_LOCALE=ar
@@ -100,11 +105,12 @@ REDIS_HOST=127.0.0.1
 REDIS_PASSWORD=null
 REDIS_PORT=6379
 
+# Configure mail settings in Hostinger control panel and update these values
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.hostinger.com
 MAIL_PORT=587
-MAIL_USERNAME=
-MAIL_PASSWORD=
+MAIL_USERNAME=your_email@sarh.online
+MAIL_PASSWORD=your_mail_password_here
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS="noreply@sarh.online"
 MAIL_FROM_NAME="\${APP_NAME}"
@@ -132,12 +138,13 @@ print_success "======================================"
 echo ""
 print_info "Configuration Summary:"
 echo "  - Domain: ${APP_URL}"
-echo "  - Database: ${DB_DATABASE}"
-echo "  - Database User: ${DB_USERNAME}"
 echo "  - Environment: production"
 echo "  - Debug Mode: false"
+echo "  - Database: MySQL configured"
 echo ""
 print_info "Next steps:"
 echo "  1. Run: bash deploy.sh"
 echo "  2. Or manually run migrations: php artisan migrate:fresh --force"
+echo ""
+print_info "⚠️  Security: DELETE this script after deployment to protect credentials"
 echo ""
